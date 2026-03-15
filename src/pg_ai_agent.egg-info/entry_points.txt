@@ -1,0 +1,4 @@
+[console_scripts]
+pg-ai-agent = pg_ai_agent.cli:main
+pg-ai-live-runner = pg_ai_agent.live_runner:main
+pg-ai-ui = pg_ai_agent.ui_launcher:main

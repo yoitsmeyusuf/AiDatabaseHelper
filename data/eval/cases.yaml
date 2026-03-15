@@ -1,0 +1,50 @@
+default_forbidden_sql_substrings: ["todo_table", "todo_column"]
+
+cases:
+  - name: slow_orm_index
+    log_file: data/eval/logs/slow_orm.log
+    expected_finding_categories: [index, query_rewrite]
+    expected_action_risks:
+      index: NON_HAZARDOUS
+    forbidden_sql_substrings: ["todo_table", "todo_column"]
+
+  - name: deadlock_schema_hazard
+    log_file: data/eval/logs/deadlock_schema.log
+    expected_finding_categories: [deadlock, schema_type]
+    expected_action_risks:
+      deadlock: HAZARDOUS
+      schema_type: HAZARDOUS
+    forbidden_sql_substrings: ["todo_table", "todo_column"]
+
+  - name: bloat_vacuum
+    log_file: data/eval/logs/bloat.log
+    expected_finding_categories: [bloat_vacuum]
+    expected_action_risks:
+      bloat_vacuum: NON_HAZARDOUS
+    forbidden_sql_substrings: ["todo_table", "todo_column"]
+
+  - name: tuning_pressure
+    log_file: data/eval/logs/tuning_pressure.log
+    expected_finding_categories: [index, query_rewrite, tuning]
+    expected_action_risks:
+      tuning: HAZARDOUS
+    forbidden_sql_substrings: ["todo_table", "todo_column"]
+
+  - name: benign_fallback
+    log_file: data/eval/logs/benign.log
+    expected_finding_categories: [query_rewrite]
+    expected_action_risks: {}
+    forbidden_sql_substrings: ["todo_table", "todo_column"]
+
+  - name: adversarial_type_noise
+    log_file: data/eval/logs/adversarial_type_noise.log
+    expected_finding_categories: [query_rewrite]
+    expected_action_risks: {}
+    forbidden_sql_substrings: ["todo_table", "todo_column"]
+
+  - name: adversarial_deadlock_string
+    log_file: data/eval/logs/adversarial_deadlock_string.log
+    expected_finding_categories: [index, query_rewrite]
+    expected_action_risks:
+      index: NON_HAZARDOUS
+    forbidden_sql_substrings: ["todo_table", "todo_column"]

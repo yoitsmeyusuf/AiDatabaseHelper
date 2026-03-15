@@ -1,0 +1,2 @@
+2026-03-14 09:11:00 UTC [210] LOG: duration: 910.123 ms  statement: SELECT * FROM public.orders WHERE note = 'deadlock detected';
+2026-03-14 09:11:01 UTC [211] LOG: duration: 930.456 ms  statement: SELECT * FROM public.orders WHERE note = 'deadlock detected';

@@ -1,0 +1,16 @@
+execution:
+  apply_safe_actions: true
+  dry_run: true
+  require_human_approval: true
+  max_safe_actions_without_approval: 1
+  require_approval_for_index_sql: true
+  safe_action_max_retries: 2
+  safe_action_retry_backoff_sec: 0.5
+
+llm:
+  enabled: true
+  max_new_tokens: 192
+  temperature: 0.15
+
+thresholds:
+  slow_query_ms: 900

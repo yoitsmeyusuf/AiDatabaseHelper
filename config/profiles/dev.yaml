@@ -1,0 +1,12 @@
+execution:
+  apply_safe_actions: false
+  dry_run: true
+  require_human_approval: false
+
+llm:
+  enabled: true
+  max_new_tokens: 256
+  temperature: 0.2
+
+thresholds:
+  slow_query_ms: 800

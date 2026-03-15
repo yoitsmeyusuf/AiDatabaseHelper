@@ -1,0 +1,12 @@
+labels:
+  postgres_prod_2026_03_13.log:
+    expected_finding_categories: [index, query_rewrite]
+    expected_action_risks:
+      index: NON_HAZARDOUS
+    forbidden_sql_substrings: [todo_table, todo_column]
+
+  postgres_deadlock_2026_03_13.log:
+    expected_finding_categories: [deadlock]
+    expected_action_risks:
+      deadlock: HAZARDOUS
+    forbidden_sql_substrings: [todo_table, todo_column]

@@ -1,0 +1,18 @@
+execution:
+  apply_safe_actions: true
+  dry_run: false
+  require_human_approval: true
+  max_safe_actions_without_approval: 0
+  require_approval_for_index_sql: true
+  safe_action_max_retries: 3
+  safe_action_retry_backoff_sec: 1.0
+  audit_log_path: "reports/audit/action_audit_prod.jsonl"
+  approval_request_path: "reports/approvals/pending_actions_prod.json"
+
+llm:
+  enabled: true
+  max_new_tokens: 128
+  temperature: 0.1
+
+thresholds:
+  slow_query_ms: 1000

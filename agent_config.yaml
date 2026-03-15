@@ -1,0 +1,22 @@
+database:
+  enabled: true
+  dsn: ""
+  dsn_env: "PG_DSN"
+
+llm:
+  enabled: true
+  model_id: "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+  max_new_tokens: 256
+  temperature: 0.2
+
+execution:
+  apply_safe_actions: false
+  dry_run: true
+
+thresholds:
+  slow_query_ms: 800
+  deadlock_window_minutes: 30
+  bloat_indicator_keywords:
+    - "bloat"
+    - "autovacuum"
+    - "wraparound"

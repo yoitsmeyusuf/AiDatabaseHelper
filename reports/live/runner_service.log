@@ -1,0 +1,3 @@
+
+[2026-03-15T18:56:47.577009+00:00] starting live runner
+command: E:\AiDatabaseHelper\.venv\Scripts\python.exe -m pg_ai_agent.live_runner --config agent_config.yaml --workload-log reports/live/live_workload.log --report-dir reports/live --analysis-every 5 --requests-per-cycle 2 --sleep-sec 0.1 --inject-deadlock-every 5 --cycles 1

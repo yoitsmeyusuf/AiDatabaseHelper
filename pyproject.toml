@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pg-ai-agent"
+version = "0.1.0"
+description = "PostgreSQL log analysis and safe remediation agent powered by local HuggingFace models"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "AI Database Helper" }]
+dependencies = [
+  "pydantic>=2.7.0",
+  "PyYAML>=6.0.1",
+  "sqlparse>=0.5.0",
+  "psycopg[binary]>=3.2.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2.0",
+  "ruff>=0.5.0"
+]
+llm = [
+  "transformers>=4.42.0",
+  "accelerate>=0.33.0",
+  "torch>=2.3.0"
+]
+training = [
+  "transformers>=4.42.0",
+  "accelerate>=0.33.0",
+  "torch>=2.3.0",
+  "datasets>=2.20.0",
+  "peft>=0.11.0",
+  "bitsandbytes>=0.43.0; platform_system != 'Windows'"
+]
+ui = [
+  "streamlit>=1.38.0"
+]
+
+[project.scripts]
+pg-ai-agent = "pg_ai_agent.cli:main"
+pg-ai-live-runner = "pg_ai_agent.live_runner:main"
+pg-ai-ui = "pg_ai_agent.ui_launcher:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100

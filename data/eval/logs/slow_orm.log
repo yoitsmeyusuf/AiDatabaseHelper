@@ -1,0 +1,2 @@
+2026-03-13 10:01:02 UTC [111] LOG:  duration: 1420.551 ms  statement: SELECT * FROM public.orders WHERE customer_id = 42;
+2026-03-13 10:01:03 UTC [112] LOG:  duration: 1105.110 ms  statement: SELECT * FROM public.orders WHERE customer_id = 42;

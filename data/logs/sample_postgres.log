@@ -1,0 +1,5 @@
+2026-03-13 10:01:02 UTC [111] LOG:  duration: 1420.551 ms  statement: SELECT * FROM orders WHERE customer_id = 42;
+2026-03-13 10:01:03 UTC [112] LOG:  duration: 1105.110 ms  statement: SELECT * FROM orders WHERE customer_id = 42;
+2026-03-13 10:01:04 UTC [113] ERROR: deadlock detected
+2026-03-13 10:01:05 UTC [114] ERROR: invalid input syntax for type integer: "abc"
+2026-03-13 10:01:06 UTC [115] LOG: automatic vacuum of table "public.orders": index scans: 1
