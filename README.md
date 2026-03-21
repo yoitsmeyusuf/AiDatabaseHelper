@@ -81,7 +81,8 @@ Important note about log source:
 - `ui_dashboard.py`: Streamlit UI dashboard for operations and report monitoring.
 - `ui_launcher.py`: `pg-ai-ui` launcher entrypoint.
 - `training/prepare_dataset.py`: converts analysis output to instruction dataset.
-- `training/finetune_lora.py`: LoRA fine-tune scaffold.
+- `training/finetune_lora.py`: LoRA fine-tuning pipeline (fresh + resume-from-adapter modes).
+- `training/synthesize_openai.py`: OpenAI-based synthetic dataset generator (batch progress + robust JSON parsing).
 
 ### Utility scripts (`scripts`)
 
@@ -92,6 +93,8 @@ Important note about log source:
 - `check_eval_gate.py`: CI quality gate checker for deep eval score/status.
 - `approve_pending_actions.py`: reads pending approval file and prints approval token command.
 - `live_runner_control.py`: start/stop/status manager for background live runner service.
+- `ab_compare_lora.py`: base vs LoRA A/B comparison with raw LLM output capture.
+- `build_hard_logset.py`: builds a mixed/harder log input for robust A/B testing.
 
 ### Data and reports
 
@@ -306,9 +309,31 @@ thresholds:
 
 ## Training and fine-tune
 
+Generate synthetic training data with OpenAI:
+
+```powershell
+$env:OPENAI_API_KEY="<your_openai_api_key>"
+pg-ai-synth-openai --output-jsonl data/training/synth_openai.jsonl --count 200 --model gpt-4o-mini --source-report reports/analysis.json
+```
+
+Then optionally merge with rule-based dataset and fine-tune:
+
 ```powershell
 python -m pg_ai_agent.training.prepare_dataset --input-json reports/analysis.json --output-jsonl data/training/optimizer_dataset.jsonl
-python -m pg_ai_agent.training.finetune_lora --dataset data/training/optimizer_dataset.jsonl --base-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --output-dir output/lora --epochs 1 --batch-size 1 --gradient-accumulation 16 --max-length 512
+python -m pg_ai_agent.training.finetune_lora --dataset data/training/synth_openai.jsonl --base-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --output-dir output/lora --epochs 1 --batch-size 1 --gradient-accumulation 16 --max-length 512
+```
+
+Continue training from an existing LoRA adapter:
+
+```powershell
+python -m pg_ai_agent.training.finetune_lora --dataset data/training/synth_openai_large.jsonl --base-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --resume-adapter-path output/lora --output-dir output/lora_v2 --epochs 1 --batch-size 1 --gradient-accumulation 16 --max-length 512
+```
+
+If you want to combine datasets, append files first:
+
+```powershell
+Get-Content data/training/optimizer_dataset.jsonl, data/training/synth_openai.jsonl | Set-Content data/training/merged_dataset.jsonl
+python -m pg_ai_agent.training.finetune_lora --dataset data/training/merged_dataset.jsonl --base-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --output-dir output/lora
 ```
 
 Fine-tune output artifacts:
@@ -317,6 +342,76 @@ Fine-tune output artifacts:
 - `output/lora/adapter_config.json`
 - `output/lora/tokenizer*`
 - `output/lora/run_summary.json` (train/eval metrics and run config)
+
+## Release readiness (current)
+
+- Tests pass (`pytest -q`).
+- GPU runtime validated (`torch` with CUDA available).
+- OpenAI synthetic dataset generation working.
+- LoRA resume-training flow implemented and validated (`--resume-adapter-path`).
+- Base vs LoRA A/B comparison scripts available and generating report artifacts.
+
+Current known behavior:
+
+- Core detection/planning is still mainly rule-based.
+- LLM is currently strongest in explanation/summary; if you need model-driven decision deltas, add LLM-assisted planning mode and evaluate that path explicitly.
+
+## Publish to Hugging Face (model)
+
+1. Install and login:
+
+```powershell
+pip install -U huggingface_hub
+huggingface-cli login
+```
+
+1. Create model repo (example):
+
+```powershell
+huggingface-cli repo create pg-ai-agent-lora-v2 --type model
+```
+
+1. Upload LoRA adapter directory:
+
+```powershell
+huggingface-cli upload <your-hf-username>/pg-ai-agent-lora-v2 output/lora_v2 --repo-type model
+```
+
+Recommended files in model repo card:
+
+- Base model used (`TinyLlama/TinyLlama-1.1B-Chat-v1.0`)
+- Training dataset source (`data/training/synth_openai_2000.jsonl`)
+- Run summary (`output/lora_v2/run_summary.json`)
+- Intended use + safety limits
+
+## Publish to GitHub (project)
+
+1. Ensure secrets are not committed:
+
+- Never commit API keys, DSN passwords, tokens.
+- Keep `.env` and private artifacts out of git.
+
+1. Optional cleanup before first public push:
+
+- Keep code/config/tests/scripts.
+- Exclude heavy/generated artifacts if not needed (`output/`, large logs, temporary datasets).
+
+1. Commit and push:
+
+```powershell
+git add .
+git commit -m "Production-ready PG AI Agent: UI, live runner, evaluation, LoRA training, A/B tooling"
+git branch -M main
+git remote add origin https://github.com/<your-user>/<your-repo>.git
+git push -u origin main
+```
+
+1. Tag release (optional):
+
+```powershell
+git tag -a v0.1.0 -m "Initial production-ready release"
+git push origin v0.1.0
+```
 
 ## Notes
 

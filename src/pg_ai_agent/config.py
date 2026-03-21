@@ -17,6 +17,7 @@ class DatabaseConfig(BaseModel):
 class LLMConfig(BaseModel):
     enabled: bool = True
     model_id: str = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+    adapter_path: str = ""
     max_new_tokens: int = 256
     temperature: float = 0.2
 

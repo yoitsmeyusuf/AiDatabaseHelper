@@ -29,9 +29,13 @@ src/pg_ai_agent/llm/local_hf.py
 src/pg_ai_agent/training/__init__.py
 src/pg_ai_agent/training/finetune_lora.py
 src/pg_ai_agent/training/prepare_dataset.py
+src/pg_ai_agent/training/synthesize_openai.py
 tests/test_analyzer_rules.py
 tests/test_config_profiles.py
 tests/test_deep_eval_status.py
+tests/test_engine_llm_summary.py
 tests/test_executor_production_controls.py
 tests/test_live_runner_helpers.py
 tests/test_smoke.py
+tests/test_synthesize_openai_helpers.py
+tests/test_training_pipeline_helpers.py

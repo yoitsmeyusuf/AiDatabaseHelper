@@ -1,0 +1,112 @@
+# source: data\logs\sample_postgres.log
+2026-03-13 10:01:02 UTC [111] LOG:  duration: 1420.551 ms  statement: SELECT * FROM orders WHERE customer_id = 42;
+2026-03-13 10:01:03 UTC [112] LOG:  duration: 1105.110 ms  statement: SELECT * FROM orders WHERE customer_id = 42;
+2026-03-13 10:01:04 UTC [113] ERROR: deadlock detected
+2026-03-13 10:01:05 UTC [114] ERROR: invalid input syntax for type integer: "abc"
+2026-03-13 10:01:06 UTC [115] LOG: automatic vacuum of table "public.orders": index scans: 1
+
+# source: reports\live\analysis_window.log
+2026-03-14 19:51:51 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:51 UTC [35524] LOG:  duration: 5.402 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2533;
+2026-03-14 19:51:51 UTC [35524] LOG:  duration: 0.745 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3290;
+2026-03-14 19:51:51 UTC [35524] LOG:  duration: 0.613 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 1021;
+2026-03-14 19:51:53 UTC [35524] LOG:  duration: 2716.753 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 3811;
+2026-03-14 19:51:53 UTC [35524] LOG:  duration: 0.458 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:51:53 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:51:54 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:54 UTC [35524] LOG:  duration: 0.573 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2996;
+2026-03-14 19:51:54 UTC [35524] LOG:  duration: 0.749 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3817;
+2026-03-14 19:51:54 UTC [35524] LOG:  duration: 0.895 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 246;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 911.706 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 8;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 0.461 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:51:55 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:51:55 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 0.697 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2939;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 1.742 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 1583;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 0.654 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2434;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 2726.986 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 499;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.408 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:51:58 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:51:58 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.587 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2710;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.960 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 97;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.610 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3580;
+2026-03-14 19:52:00 UTC [35524] LOG:  duration: 2729.429 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 3260;
+2026-03-14 19:52:00 UTC [35524] LOG:  duration: 0.476 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:52:00 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:52:01 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:52:01 UTC [35524] LOG:  duration: 0.701 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3716;
+2026-03-14 19:52:01 UTC [35524] LOG:  duration: 0.741 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2428;
+2026-03-14 19:52:01 UTC [35524] LOG:  duration: 1.073 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2367;
+2026-03-14 19:52:03 UTC [35524] LOG:  duration: 2709.150 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 2152;
+2026-03-14 19:52:03 UTC [35524] LOG:  duration: 0.407 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:52:03 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+
+# source: reports\live\live_workload.log
+2026-03-14 19:51:51 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:51 UTC [35524] LOG:  duration: 5.402 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2533;
+2026-03-14 19:51:51 UTC [35524] LOG:  duration: 0.745 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3290;
+2026-03-14 19:51:51 UTC [35524] LOG:  duration: 0.613 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 1021;
+2026-03-14 19:51:53 UTC [35524] LOG:  duration: 2716.753 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 3811;
+2026-03-14 19:51:53 UTC [35524] LOG:  duration: 0.458 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:51:53 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:51:54 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:54 UTC [35524] LOG:  duration: 0.573 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2996;
+2026-03-14 19:51:54 UTC [35524] LOG:  duration: 0.749 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3817;
+2026-03-14 19:51:54 UTC [35524] LOG:  duration: 0.895 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 246;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 911.706 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 8;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 0.461 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:51:55 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:51:55 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 0.697 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2939;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 1.742 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 1583;
+2026-03-14 19:51:55 UTC [35524] LOG:  duration: 0.654 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2434;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 2726.986 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 499;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.408 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:51:58 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:51:58 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.587 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2710;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.960 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 97;
+2026-03-14 19:51:58 UTC [35524] LOG:  duration: 0.610 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3580;
+2026-03-14 19:52:00 UTC [35524] LOG:  duration: 2729.429 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 3260;
+2026-03-14 19:52:00 UTC [35524] LOG:  duration: 0.476 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:52:00 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-14 19:52:01 UTC [35524] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-14 19:52:01 UTC [35524] LOG:  duration: 0.701 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 3716;
+2026-03-14 19:52:01 UTC [35524] LOG:  duration: 0.741 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2428;
+2026-03-14 19:52:01 UTC [35524] LOG:  duration: 1.073 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2367;
+2026-03-14 19:52:03 UTC [35524] LOG:  duration: 2709.150 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 2152;
+2026-03-14 19:52:03 UTC [35524] LOG:  duration: 0.407 ms  statement: INSERT INTO public.agent_test_orders (customer_id, note, amount) VALUES ('abc', 'bad', 12.5);
+2026-03-14 19:52:03 UTC [35524] ERROR: invalid input syntax for type bigint: "abc"
+2026-03-15 18:56:48 UTC [12064] LOG: autovacuum: processing table "public.agent_test_orders"
+2026-03-15 18:56:48 UTC [12064] LOG:  duration: 29.551 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 1793;
+2026-03-15 18:56:48 UTC [12064] LOG:  duration: 0.463 ms  statement: SELECT * FROM public.agent_test_orders WHERE customer_id = 2638;
+2026-03-15 18:56:49 UTC [12064] LOG:  duration: 909.008 ms  statement: SELECT pg_sleep(0.9), * FROM public.agent_test_orders WHERE customer_id = 1970;
+
+# source: data\eval\logs\adversarial_deadlock_string.log
+2026-03-14 09:11:00 UTC [210] LOG: duration: 910.123 ms  statement: SELECT * FROM public.orders WHERE note = 'deadlock detected';
+2026-03-14 09:11:01 UTC [211] LOG: duration: 930.456 ms  statement: SELECT * FROM public.orders WHERE note = 'deadlock detected';
+
+# source: data\eval\logs\adversarial_type_noise.log
+2026-03-14 09:10:00 UTC [201] LOG: process type: background writer started
+2026-03-14 09:10:01 UTC [202] LOG: startup complete
+
+# source: data\eval\logs\benign.log
+2026-03-13 10:03:00 UTC [130] LOG: checkpoint complete: wrote 103 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled
+
+# source: data\eval\logs\bloat.log
+2026-03-13 10:01:06 UTC [115] LOG: automatic vacuum of table "public.orders": index scans: 1
+2026-03-13 10:01:07 UTC [116] LOG: table bloat detected around relation public.orders
+
+# source: data\eval\logs\deadlock_schema.log
+2026-03-13 10:01:04 UTC [113] ERROR: deadlock detected
+2026-03-13 10:01:05 UTC [114] ERROR: invalid input syntax for type integer: "abc"
+
+# source: data\eval\logs\slow_orm.log
+2026-03-13 10:01:02 UTC [111] LOG:  duration: 1420.551 ms  statement: SELECT * FROM public.orders WHERE customer_id = 42;
+2026-03-13 10:01:03 UTC [112] LOG:  duration: 1105.110 ms  statement: SELECT * FROM public.orders WHERE customer_id = 42;
+
+# source: data\eval\logs\tuning_pressure.log
+2026-03-13 10:02:01 UTC [120] LOG:  duration: 1200.551 ms  statement: SELECT * FROM public.orders WHERE customer_id = 12;
+2026-03-13 10:02:02 UTC [121] LOG:  duration: 1400.110 ms  statement: SELECT * FROM public.orders WHERE customer_id = 18;
+2026-03-13 10:02:03 UTC [122] LOG:  duration: 1605.700 ms  statement: SELECT * FROM public.orders WHERE customer_id = 42;

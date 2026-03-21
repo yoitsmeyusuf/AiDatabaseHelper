@@ -17,8 +17,12 @@ Requires-Dist: transformers>=4.42.0; extra == "llm"
 Requires-Dist: accelerate>=0.33.0; extra == "llm"
 Requires-Dist: torch>=2.3.0; extra == "llm"
 Provides-Extra: training
+Requires-Dist: transformers>=4.42.0; extra == "training"
+Requires-Dist: accelerate>=0.33.0; extra == "training"
+Requires-Dist: torch>=2.3.0; extra == "training"
 Requires-Dist: datasets>=2.20.0; extra == "training"
 Requires-Dist: peft>=0.11.0; extra == "training"
+Requires-Dist: openai>=1.40.0; extra == "training"
 Requires-Dist: bitsandbytes>=0.43.0; platform_system != "Windows" and extra == "training"
 Provides-Extra: ui
 Requires-Dist: streamlit>=1.38.0; extra == "ui"
@@ -35,6 +39,44 @@ It analyzes PostgreSQL logs, classifies issues, generates remediation plans, app
 - Deep evaluator with confusion breakdown is implemented.
 - Safety gate (non-hazardous vs hazardous) is implemented.
 - Local HuggingFace LLM is integrated and cached in-process.
+- LLM advisory layer is hardened with strict JSON extraction/parsing and deterministic fallback summary logic.
+
+## Implementation recap (so far)
+
+This is the current end-to-end state of the project:
+
+- Built a full Python agent pipeline (`parse -> analyze -> plan -> policy -> execute -> report`).
+- Added schema-aware and SQL-target-aware planning to avoid placeholder/irrelevant SQL suggestions.
+- Added safe/hazardous split:
+  - non-hazardous actions can execute when explicitly enabled,
+  - hazardous actions are blocked and reported.
+- Added production controls:
+  - SQL allowlist,
+  - retry/backoff,
+  - audit log (`JSONL`),
+  - approval gating,
+  - deployment profiles (`dev`, `stage`, `prod`).
+- Added deep evaluation with confusion metrics (TP/FP/FN, precision/recall/F1) and completeness status.
+- Added continuous live runner:
+  - generates DB workload,
+  - writes workload logs,
+  - runs periodic analysis,
+  - writes trend reports and heartbeat.
+- Added Streamlit operations UI:
+  - DSN input/use/save from sidebar,
+  - run deep eval / one-shot analysis / short live run,
+  - background runner start/stop/status controls,
+  - reports, approvals, audit, alerts, and log/request monitoring in one panel.
+- Improved LLM decision quality:
+  - richer prompt context (severity/category/action risk),
+  - stricter JSON-only parsing with duplicate cleanup,
+  - reliable fallback summary when model output is malformed.
+
+Important note about log source:
+
+- Current live monitoring uses the runner-produced log file: `reports/live/live_workload.log`.
+- This is real DB traffic executed via DSN, then logged by the runner for analysis.
+- It is not yet a direct tail of PostgreSQL server log file (`postgresql.log`).
 
 ## What is implemented
 
@@ -78,6 +120,7 @@ It analyzes PostgreSQL logs, classifies issues, generates remediation plans, app
 - `run_live_demo.ps1`: helper script for manual demo execution.
 - `check_eval_gate.py`: CI quality gate checker for deep eval score/status.
 - `approve_pending_actions.py`: reads pending approval file and prints approval token command.
+- `live_runner_control.py`: start/stop/status manager for background live runner service.
 
 ### Data and reports
 
@@ -237,6 +280,32 @@ Run UI:
 pg-ai-ui
 ```
 
+UI currently provides:
+
+- Runtime sidebar:
+  - profile selection,
+  - DSN set for panel runtime,
+  - DSN embed to `agent_config.yaml`.
+- Control Panel:
+  - `Run Deep Eval`,
+  - `Run Single Analysis`,
+  - `Run Live Runner (5 cycles)`,
+  - background runner `Start/Stop/Status`.
+- Reports tab:
+  - latest analysis JSON,
+  - findings/action plans tables,
+  - deep eval summary,
+  - trend table.
+- Logs & Requests tab:
+  - workload metrics,
+  - parsed SQL request rows,
+  - error lines,
+  - raw tail view.
+- Approvals & Audit tab:
+  - pending approval JSON,
+  - action audit log tail,
+  - alerts log tail.
+
 ## Configuration example
 
 ```yaml
@@ -264,12 +333,35 @@ thresholds:
     - "wraparound"
 ```
 
-## Training and fine-tune skeleton
+## Training and fine-tune
+
+Generate synthetic training data with OpenAI:
+
+```powershell
+$env:OPENAI_API_KEY="<your_openai_api_key>"
+pg-ai-synth-openai --output-jsonl data/training/synth_openai.jsonl --count 200 --model gpt-4o-mini --source-report reports/analysis.json
+```
+
+Then optionally merge with rule-based dataset and fine-tune:
 
 ```powershell
 python -m pg_ai_agent.training.prepare_dataset --input-json reports/analysis.json --output-jsonl data/training/optimizer_dataset.jsonl
-python -m pg_ai_agent.training.finetune_lora --dataset data/training/optimizer_dataset.jsonl --base-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --output-dir output/lora
+python -m pg_ai_agent.training.finetune_lora --dataset data/training/synth_openai.jsonl --base-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --output-dir output/lora --epochs 1 --batch-size 1 --gradient-accumulation 16 --max-length 512
 ```
+
+If you want to combine datasets, append files first:
+
+```powershell
+Get-Content data/training/optimizer_dataset.jsonl, data/training/synth_openai.jsonl | Set-Content data/training/merged_dataset.jsonl
+python -m pg_ai_agent.training.finetune_lora --dataset data/training/merged_dataset.jsonl --base-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --output-dir output/lora
+```
+
+Fine-tune output artifacts:
+
+- `output/lora/adapter_model.safetensors` (LoRA adapter)
+- `output/lora/adapter_config.json`
+- `output/lora/tokenizer*`
+- `output/lora/run_summary.json` (train/eval metrics and run config)
 
 ## Notes
 
@@ -288,3 +380,18 @@ python -m pg_ai_agent.training.finetune_lora --dataset data/training/optimizer_d
   `--agent-retries`, `--agent-retry-backoff-sec`.
 - Live runner optional fail-fast mode:
   `--stop-on-error`.
+
+## Known limitations / Next steps
+
+- Direct PostgreSQL server log tail is not implemented yet.
+  - Current analysis source is runner-generated `reports/live/live_workload.log`.
+- Add optional direct server-log mode in UI and CLI.
+  - Example target: `postgresql.log` tail + same parser/analyzer pipeline.
+- Add stronger secret handling for DSN persistence.
+  - Optional encrypted local secret storage instead of plain YAML embedding.
+- Add background runner health watchdog.
+  - Auto-restart policy + explicit crash reason surface in UI.
+- Expand production validation data.
+  - Include real-log labeled dataset under `data/eval/real_logs` to move evaluation status from `incomplete` to `complete`.
+- Add end-to-end approval-flow integration test.
+  - Generate pending action -> approve token -> verify executed action + audit trail.
